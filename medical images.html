@@ -1,0 +1,325 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>استبيان تقييم خوارزميات دمج الصور الطبية</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+</head>
+<body class="bg-slate-50 text-slate-800 font-sans antialiased">
+
+    <header class="bg-gradient-to-r from-blue-900 to-indigo-950 text-white py-10 px-4 shadow-xl text-center">
+        <h1 class="text-3xl md:text-4xl font-extrabold tracking-tight">تقييم جودة خوارزميات دمج الصور الطبية (PET/MRI)</h1>
+        <p class="mt-3 text-blue-200 max-w-3xl mx-auto text-sm md:text-base leading-relaxed">
+            مرحباً بك يا دكتور. يرجى مراجعة الصور الثمانية المدمجة أدناه بطرق معالجة مختلفة، وتقييم جودتها البصرية بناءً على المعايير التشريحية والوظيفية الثلاثة بمقياس من 1 (الأقل جودة) إلى 5 (الأعلى جودة).
+        </p>
+    </header>
+
+    <main class="max-w-6xl mx-auto p-4 md:p-8">
+        
+        <section class="bg-white p-6 rounded-2xl shadow-sm mb-8 border-r-4 border-indigo-600">
+            <h2 class="text-lg font-bold mb-4 text-indigo-950 flex items-center gap-2">
+                <span>📘</span> دليل مقياس ليكرت للتقييم (Likert Scale Guide)
+            </h2>
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-6 text-sm">
+                <div class="bg-slate-50 p-4 rounded-xl border border-slate-100">
+                    <h3 class="font-bold text-indigo-900 mb-1">1. وضوح المعالم التشريحية (Spatial)</h3>
+                    <p class="text-slate-600 leading-relaxed">مدى وضوح الحدود البنيوية وتفاصيل الأنسجة الدقيقة المستمدة من الرنين المغناطيسي (MRI).</p>
+                </div>
+                <div class="bg-slate-50 p-4 rounded-xl border border-slate-100">
+                    <h3 class="font-bold text-indigo-900 mb-1">2. معلومات الألوان والسطوع (Spectral)</h3>
+                    <p class="text-slate-600 leading-relaxed">مدى دقة توزيع الألوان والسطوع المعبر عن النشاط الأيضي والوظيفي المستمد من الـ (PET).</p>
+                </div>
+                <div class="bg-slate-50 p-4 rounded-xl border border-slate-100">
+                    <h3 class="font-bold text-indigo-900 mb-1">3. الخلو من التشوهات البصرية (Artifacts)</h3>
+                    <p class="text-slate-600 leading-relaxed">مدى نظافة الصورة المدمجة من العيوب الطارئة مثل الهالات، الضوضاء، أو تشويه الأطراف.</p>
+                </div>
+            </div>
+        </section>
+
+        <form id="evalForm" class="space-y-8">
+            <div id="cardsContainer" class="grid grid-cols-1 gap-8">
+                </div>
+
+            <div class="text-center pt-6">
+                <button type="button" onclick="processStatisticalResults()" class="bg-indigo-600 hover:bg-indigo-700 text-white font-bold py-4 px-10 rounded-xl shadow-lg transition duration-200 text-lg tracking-wide transform hover:scale-[1.02]">
+                    إرسال التقييم واستعراض التحليل الإحصائي (MOS & Friedman) 📊
+                </button>
+            </div>
+        </form>
+
+        <section id="statisticsSection" class="hidden mt-12 bg-white p-6 md:p-8 rounded-2xl shadow-xl border border-slate-200 transition-all duration-500">
+            <h2 class="text-2xl font-black text-slate-900 mb-8 text-center border-b pb-4">📈 نتائج التحليل الإحصائي المقارن</h2>
+            
+            <div class="grid grid-cols-1 lg:grid-cols-2 gap-8 items-start">
+                <div class="bg-slate-50 p-4 rounded-xl border border-slate-200">
+                    <h3 class="text-base font-bold mb-4 text-indigo-950">متوسط درجات الرأي (Mean Opinion Score - MOS) لكل خوارزمية</h3>
+                    <div class="overflow-x-auto rounded-lg border border-slate-200 bg-white">
+                        <table class="min-w-full text-sm">
+                            <thead class="bg-slate-100 text-slate-700">
+                                <tr>
+                                    <th class="py-3 px-4 border-b text-right font-bold">اسم الطريقة المستخدمة</th>
+                                    <th class="py-3 px-4 border-b text-center font-semibold">التشريحية (Spatial)</th>
+                                    <th class="py-3 px-4 border-b text-center font-semibold">الوظيفية (Spectral)</th>
+                                    <th class="py-3 px-4 border-b text-center font-semibold">الخلو من العيوب</th>
+                                    <th class="py-3 px-4 border-b text-center font-bold text-indigo-700">المعدل الإجمالي</th>
+                                </tr>
+                            </thead>
+                            <tbody id="statsTableBody" class="text-slate-600">
+                                </tbody>
+                        </table>
+                    </div>
+                </div>
+
+                <div class="bg-slate-50 p-4 rounded-xl border border-slate-200 h-80 flex flex-col justify-between">
+                    <h3 class="text-base font-bold mb-2 text-indigo-950">مقارنة بصرية بيانية للمعدلات الإجمالية للجودة</h3>
+                    <div class="relative flex-grow h-64">
+                        <canvas id="mosChartCanvas"></canvas>
+                    </div>
+                </div>
+            </div>
+
+            <div class="mt-8 p-5 bg-indigo-50/70 rounded-xl border border-indigo-100">
+                <h3 class="text-lg font-bold text-indigo-950 mb-3 flex items-center gap-2">
+                    <span>⚖️</span> اختبار فريدمان الإحصائي (Friedman Non-Parametric Test):
+                </h3>
+                <p id="friedmanReport" class="text-slate-700 leading-relaxed text-sm md:text-base">
+                    يرجى إجراء التقييم والضغط على الزر بالأعلى لتشغيل الاختبار الإحصائي.
+                </p>
+            </div>
+
+            <div class="text-center mt-8">
+                <button onclick="downloadCSVReport()" class="bg-emerald-600 hover:bg-emerald-700 text-white font-bold py-2 px-6 rounded-lg transition text-sm">
+                    تصدير البيانات بصيغة CSV لإضافتها للبحث العلمي 📥
+                </button>
+            </div>
+        </section>
+
+    </main>
+
+    <footer class="bg-slate-900 text-slate-400 py-8 mt-16 text-center text-xs">
+        جميع الحقوق محفوظة لصاحب البحث العلمي © 2026 | تم التطوير لتسهيل التقييم الطبي.
+    </footer>
+
+    <script>
+        // مصفوفة الصور الثمانية مع ربطها بأسماء الملفات المرفوعة حقيقياً
+        const fusionMethods = [
+            { id: 1, name: "Baseline Fusion", file: "10018_Baseline.png" },
+            { id: 2, name: "Cross Fusion", file: "10018_Cross.png" },
+            { id: 3, name: "Frequency Domain Fusion", file: "10018_Frequency.png" },
+            { id: 4, name: "Gradient-Based Fusion", file: "10018_Gradient.png" },
+            { id: 5, name: "Max-Selection Fusion", file: "10018_MaxFusion.png" },
+            { id: 6, name: "Multi-Cue Fusion", file: "10018_Multi_Cue.png" },
+            { id: 7, name: "PCA Fusion", file: "10018_PCA.png" },
+            { id: 8, name: "Spatial Domain Fusion", file: "10018_Spatial.png" }
+        ];
+
+        // خلط ترتيب العرض ليكون أعمى بالكامل (Double-Blind) للأطباء
+        const blindOrder = [...fusionMethods].sort(() => Math.random() - 0.5);
+
+        // ترميز الأحرف لمساعدة الطبيب على تمييز الكروت
+        const arabicLetters = ["أ", "ب", "ج", "د", "هـ", "و", "ز", "ح"];
+
+        // توليد الكروت ديناميكياً
+        const cardsContainer = document.getElementById('cardsContainer');
+        blindOrder.forEach((item, index) => {
+            cardsContainer.innerHTML += `
+                <div class="bg-white p-6 rounded-2xl shadow-sm border border-slate-200 flex flex-col lg:flex-row gap-8 items-center">
+                    <div class="w-full lg:w-1/2 flex flex-col items-center">
+                        <div class="bg-slate-950 rounded-xl overflow-hidden border border-slate-800 flex items-center justify-center p-2 h-80 w-full">
+                            <img src="${item.file}" alt="Fusion ${arabicLetters[index]}" class="max-h-full max-w-full object-contain rounded" onerror="this.src='https://via.placeholder.com/400x300?text=Image+Missing'">
+                        </div>
+                        <span class="mt-3 bg-slate-100 text-slate-700 font-bold px-4 py-1.5 rounded-full text-sm">
+                            الصورة المدمجة (${arabicLetters[index]})
+                        </span>
+                    </div>
+
+                    <div class="w-full lg:w-1/2 space-y-5">
+                        <h3 class="text-xl font-bold text-slate-950 border-b pb-2">تقييم الصورة المعالجة (${arabicLetters[index]})</h3>
+                        
+                        <div>
+                            <span class="block text-sm font-semibold text-slate-700 mb-1.5">1. وضوح المعالم التشريحية (Spatial Resolution):</span>
+                            <div class="flex justify-between gap-1.5">
+                                ${[1, 2, 3, 4, 5].map(v => `
+                                    <label class="flex-1 text-center cursor-pointer">
+                                        <input type="radio" name="spatial_${item.id}" value="${v}" required class="peer hidden">
+                                        <span class="block border border-slate-200 py-1.5 rounded-lg peer-checked:bg-blue-600 peer-checked:border-blue-600 peer-checked:text-white hover:bg-slate-50 transition text-sm font-medium">${v}</span>
+                                    </label>
+                                `).join('')}
+                            </div>
+                        </div>
+
+                        <div>
+                            <span class="block text-sm font-semibold text-slate-700 mb-1.5">2. دقة المعلومات الوظيفية والألوان (Spectral Quality):</span>
+                            <div class="flex justify-between gap-1.5">
+                                ${[1, 2, 3, 4, 5].map(v => `
+                                    <label class="flex-1 text-center cursor-pointer">
+                                        <input type="radio" name="spectral_${item.id}" value="${v}" required class="peer hidden">
+                                        <span class="block border border-slate-200 py-1.5 rounded-lg peer-checked:bg-purple-600 peer-checked:border-purple-600 peer-checked:text-white hover:bg-slate-50 transition text-sm font-medium">${v}</span>
+                                    </label>
+                                `).join('')}
+                            </div>
+                        </div>
+
+                        <div>
+                            <span class="block text-sm font-semibold text-slate-700 mb-1.5">3. خلو الصورة من التشوهات والعيوب (No Artifacts):</span>
+                            <div class="flex justify-between gap-1.5">
+                                ${[1, 2, 3, 4, 5].map(v => `
+                                    <label class="flex-1 text-center cursor-pointer">
+                                        <input type="radio" name="artifacts_${item.id}" value="${v}" required class="peer hidden">
+                                        <span class="block border border-slate-200 py-1.5 rounded-lg peer-checked:bg-emerald-600 peer-checked:border-emerald-600 peer-checked:text-white hover:bg-slate-50 transition text-sm font-medium">${v}</span>
+                                    </label>
+                                `).join('')}
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            `;
+        });
+
+        let calculatedStats = [];
+        let chartObj = null;
+
+        // معالجة البيانات المدخلة وحساب المؤشرات واختبار فريدمان
+        function processStatisticalResults() {
+            const form = document.getElementById('evalForm');
+            if (!form.checkValidity()) {
+                alert("عذراً، يرجى ملء كافة خانات تقييم جودة الصور الثمانية أولاً.");
+                form.reportValidity();
+                return;
+            }
+
+            calculatedStats = [];
+            let friedmanMatrix = [];
+
+            fusionMethods.forEach(method => {
+                const s = parseInt(document.querySelector(`input[name="spatial_${method.id}"]:checked`).value);
+                const sp = parseInt(document.querySelector(`input[name="spectral_${method.id}"]:checked`).value);
+                const a = parseInt(document.querySelector(`input[name="artifacts_${method.id}"]:checked`).value);
+                const overall = ((s + sp + a) / 3).toFixed(2);
+
+                calculatedStats.push({
+                    name: method.name,
+                    spatial: s,
+                    spectral: sp,
+                    artifacts: a,
+                    overall: parseFloat(overall)
+                });
+
+                friedmanMatrix.push([s, sp, a]); // جمع الدرجات كصفوف لعملية الرتب الإحصائية
+            });
+
+            // 1. حقن وتعبئة جدول MOS
+            const tbody = document.getElementById('statsTableBody');
+            tbody.innerHTML = '';
+            calculatedStats.forEach(item => {
+                tbody.innerHTML += `
+                    <tr class="hover:bg-slate-50 border-b border-slate-100 last:border-0 transition-colors">
+                        <td class="py-3 px-4 text-right font-semibold text-slate-900">${item.name}</td>
+                        <td class="py-3 px-4 text-center font-medium">${item.spatial}</td>
+                        <td class="py-3 px-4 text-center font-medium">${item.spectral}</td>
+                        <td class="py-3 px-4 text-center font-medium">${item.artifacts}</td>
+                        <td class="py-3 px-4 text-center font-bold text-indigo-600 bg-indigo-50/50 rounded">${item.overall}</td>
+                    </tr>
+                `;
+            });
+
+            // 2. تفعيل الرسم البياني التفاعلي للمتوسطات
+            renderStatisticalChart();
+
+            // 3. إجراء الحساب الإحصائي لاختبار فريدمان
+            computeFriedmanTest(friedmanMatrix);
+
+            // إظهار قسم الإحصائيات
+            const statsSection = document.getElementById('statisticsSection');
+            statsSection.classList.remove('hidden');
+            statsSection.scrollIntoView({ behavior: 'smooth' });
+        }
+
+        // رسم الأعمدة البيانية التفاعلية لمتوسطات الجودة العامة
+        function renderStatisticalChart() {
+            const canvasCtx = document.getElementById('mosChartCanvas').getContext('2d');
+            if (chartObj) chartObj.destroy();
+
+            chartObj = new Chart(canvasCtx, {
+                type: 'bar',
+                data: {
+                    labels: calculatedStats.map(obj => obj.name),
+                    datasets: [{
+                        label: 'المعدل الإجمالي لدرجة جودة الدمج بأسلوب MOS',
+                        data: calculatedStats.map(obj => obj.overall),
+                        backgroundColor: 'rgba(79, 70, 229, 0.75)',
+                        borderColor: 'rgba(79, 70, 229, 1)',
+                        borderWidth: 1.5,
+                        borderRadius: 6
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    scales: {
+                        y: { min: 1, max: 5 }
+                    }
+                }
+            });
+        }
+
+        // حساب اختبار فريدمان الإحصائي ومقارنته بالقيم الحرجة
+        function computeFriedmanTest(matrix) {
+            const k = matrix.length; // عدد الطرق (8)
+            const n = 3;             // عدد المعايير (الدقة، الوظيفية، العيوب)
+
+            // حساب رتب القيم لكل عمود (معيار)
+            let ranks = Array(k).fill(0).map(() => Array(n).fill(0));
+            for (let c = 0; c < n; c++) {
+                let colValues = matrix.map((row, rIdx) => ({ val: row[c], index: rIdx }));
+                colValues.sort((a, b) => a.val - b.val);
+                
+                colValues.forEach((item, rRank) => {
+                    ranks[item.index][c] = rRank + 1;
+                });
+            }
+
+            // مجموع الرتب لكل خوارزمية دمج عبر المعايير
+            let rankSums = ranks.map(row => row.reduce((sum, val) => sum + val, 0));
+            let sqRankSums = rankSums.reduce((sum, rank) => sum + (rank * rank), 0);
+
+            // حساب إحصائية اختبار فريدمان (Chi-Square التقريبية)
+            let friedmanStatistic = (12 / (n * k * (k + 1))) * sqRankSums - (3 * n * (k + 1));
+            let df = k - 1; // درجات الحرية = 7
+
+            // القيمة الحرجة المحددة لمربع كاي عند 7 درجات حرية بمستوى ثقة 95% (p < 0.05) هي 14.067
+            const criticalValue = 14.067;
+            let isSignificant = friedmanStatistic > criticalValue;
+            let pValueText = isSignificant ? "أقل من 0.05 (p < 0.05)" : "أكبر من 0.05 (p > 0.05)";
+
+            let report = `تم تفعيل اختبار فريدمان الإحصائي بنجاح لمقارنة جودة الطرق الـ 8 عبر معايير التقييم البصري الثلاثة.<br>
+            • قيمة اختبار فريدمان (Q-Statistic): <strong class="text-indigo-900">${friedmanStatistic.toFixed(4)}</strong> (درجات الحرية df = ${df}).<br>
+            • مستوى الدلالة الإحصائية المقدر (p-value): <strong class="${isSignificant ? 'text-emerald-600' : 'text-amber-600'}">${pValueText}</strong>.<br>
+            • <strong>التفسير والتحليل للبحث:</strong> ${isSignificant ? 
+                `توجد فروق ذات دلالة إحصائية واضحة وقوية بين أداء خوارزميات دمج الصور المقارنة بصرياً، مما يثبت تفوق بعض الطرق على الأخرى بشكل ملموس في بيئة التقييم السريري.` : 
+                `الفروق البصرية بين الخوارزميات الثمانية لم تحقق تفوقاً كافياً لإثبات دلالة إحصائية جوهرية عبر هذا التقييم.`}`;
+
+            document.getElementById('friedmanReport').innerHTML = report;
+        }
+
+        // تصدير النتائج الإحصائية كتقرير مالي ممتد بصيغة CSV لـ Excel أو برامج التحليل مثل SPSS
+        function downloadCSVReport() {
+            let csvText = "data:text/csv;charset=utf-8,";
+            csvText += "Algorithm Name,Spatial Resolution MOS,Spectral Information MOS,Artifacts Free MOS,Overall MOS\n";
+            calculatedStats.forEach(item => {
+                csvText += `"${item.name}",${item.spatial},${item.spectral},${item.artifacts},${item.overall}\n`;
+            });
+
+            const encodedUri = encodeURI(csvText);
+            const downloadLink = document.createElement("a");
+            downloadLink.setAttribute("href", encodedUri);
+            downloadLink.setAttribute("download", "medical_fusion_statistical_report.csv");
+            document.body.appendChild(downloadLink);
+            downloadLink.click();
+            document.body.removeChild(downloadLink);
+        }
+    </script>
+</body>
+</html>
